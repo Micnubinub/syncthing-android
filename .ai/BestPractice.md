@@ -1,11 +1,12 @@
 # Android Audit Standard — Syncthing for Android
 
-**Revision:** 2026-11-09
+**Revision:** 2026-12-05
 **Default mode:** Audit only. Inspect and report before editing.
 **Objective:** Preserve user data, security boundaries, and observable correctness.
-**Precedence:** Explicit user request > `AGENTS.md` > this standard. `.ai/Audit.md` defines process,
-scope, and report layout; this file defines classification and review criteria. Coding conventions
-live in `AGENTS.md` (Android Conventions, Hard Rules) and are not repeated here.
+**Precedence:** Explicit user request > `AGENTS.md` > this standard > Android skills
+(`android/skills`). `.ai/Audit.md` defines process, scope, report layout, and skill routing; this
+file defines classification and review criteria. Coding conventions live in `AGENTS.md` (Android
+Conventions, Hard Rules) and are not repeated here.
 
 ## 1. Decision rule
 
@@ -16,7 +17,10 @@ Report a finding only when at least one holds:
 3. A specific, credible failure mechanism is established by code or runtime evidence.
 
 A preferred implementation, newer API, deprecated symbol, missing abstraction, or theoretical
-optimization is not a defect. Advice goes outside the findings list, and only when requested.
+optimization is not a defect. Advice goes outside the findings list, and only when requested. This
+includes skill-recommended migrations without a shown failure: `NavigationBackHandler`,
+`IntentSanitizer`, `MlKitAnalyzer`, Photo Picker, Navigation 3, the R8 `optimization {}` DSL,
+Baseline Profiles, `@Stable`/`@Immutable`/`ImmutableList`, and Hilt-based test setup.
 
 Mark each audited area **Inspected**, **Not applicable** (reason), or **Not inspected**
 (limitation). An unchecked area is not a passed area.
@@ -97,6 +101,9 @@ The child process shares the app UID, permissions, and storage; it is not isolat
 | Background        | `specialUse` FGS, `receiver/BootReceiver`, `service/SyncTriggerJobService`, `util/JobUtils`                    |
 | Prefs / config    | `service/AppPrefs`, `settings/SharedPreferenceFlow.kt`, `util/ConfigXml`, `settings/SettingsImportExport*`     |
 | Platform config   | `AndroidManifest.xml`, `res/xml/network_security_config.xml`, `data_extraction_rules.xml`, `file_paths.xml`    |
+| UI platform       | `MainActivity` (sole `enableEdgeToEdge()`), `ShareActivity`, `PhotoShootActivity`; `BackHandler` call sites    |
+| Camera            | `PhotoShootActivity`, `ui/screens/QRScannerActivityScreen` (`ImageAnalysis`), `QRScannerActivityViewModel`     |
+| Release shrinking | `app/proguard-rules.pro` (Gson field-name keeps, log stripping), `app/build.gradle.kts` release type           |
 
 For each process, resource, store, and boundary, establish: owner, lifetime, cleanup path, writers
 and locking, authentication and trust, and behavior when either side dies or restarts.
@@ -106,14 +113,23 @@ and locking, authentication and trust, and behavior when either side dies or res
 - Versions come only from `gradle/libs.versions.toml` (currently min/target/compile 24/37/37).
   Use resolved versions for the audited variant; declarations alone prove nothing.
 - Inspect as relevant: merged manifest, network security config, backup/extraction rules, R8
-  rules (release has `isMinifyEnabled = true`; check Gson models, reflection, Dagger, native
-  loading), signing boundaries, ABI splits, native packaging, `validateAppVersionCode`.
+  rules, signing boundaries, ABI splits, native packaging, `validateAppVersionCode`.
+- R8 runs on release only. Models have no `@SerializedName`: Gson field names are the JSON keys and
+  survive only through the package-wide keeps in `app/proguard-rules.pro`. A Gson-mapped type
+  outside them (or matching their exclusions) gets renamed fields and silently reads defaults in
+  release: a data-integrity defect a debug build cannot show. Also check reflection, Dagger, and
+  native loading. Global `-dont*` flags or negated `-keep class !...` rules beyond the existing
+  ones are findings; broad keeps cost size only. Release strips `Log.v/d/i/w`, so their absence
+  from release logcat proves nothing.
 - Go/NDK versions and flags in `syncthing/` and `scripts/buildSyncthing.go`; CI caches in
   `.github/workflows/` must invalidate on source, toolchain, ABI, or flag changes.
 - Separate runtime-version changes, `targetSdk`-gated changes, guarded API availability, store
   policy, and preview requirements. Check current Android 16/17 behavior changes (background
   execution, job quotas, local-network permission, predictive back, large screens) and record the
-  source and access date for any policy deadline.
+  source and access date for any policy deadline. At this `targetSdk`: edge-to-edge is enforced on
+  API 35+ with no opt-out from 36; on API 36+ predictive back is on by default and
+  `onBackPressed()`/`KEYCODE_BACK` are no longer delivered; on API 36+ displays with
+  sw >= 600dp, orientation and resizability restrictions are ignored.
 - Entry points: `SyncthingApp` init and auto-initializing providers, components, deep links,
   notification actions, QS tiles, share targets, boot and `MY_PACKAGE_REPLACED`, native startup,
   reconnect paths.
@@ -190,6 +206,15 @@ Trace startup, readiness, shutdown, failure, cancellation, upgrade, and parent d
 
 - Every job has an owner and a required lifetime; service work never depends on a screen scope.
 - `suspend` does not make blocking work main-safe. Do not add switches around main-safe APIs.
+- A main-thread blocking (ANR) finding needs three proofs: the executing thread (dispatcher,
+  executor, or component callback; trace callers 1–2 hops when it depends on them), that the call
+  blocks, and that the blocking statement is in the reported file rather than a caller's callback.
+  Suspension, `delay`, coroutine `Mutex`, and `StateFlow.value` do not block. One bounded wait
+  under ~100 ms, not looped and not on a hot path, is not a finding. Main-thread I/O or long waits
+  on startup, lifecycle, or input paths are High; on secondary paths, Medium; blocking that
+  completes in memory today, Low (name the change that would make it block).
+- Mutating an attached View (here the GUI `WebView`) off main is an ANR risk on Android 16 and
+  lower (leaked sync barrier), not only a crash risk.
 - Broad `catch` and `runCatching` must not swallow `CancellationException`. Cancellation after a
   remote commit is ambiguous, not a rollback. `NonCancellable` only for bounded cleanup.
   `withTimeout` does not interrupt blocking I/O.
@@ -200,18 +225,38 @@ Trace startup, readiness, shutdown, failure, cancellation, upgrade, and parent d
   `SharingStarted` fit the intended lifetime.
 - `callbackFlow` unregisters in `awaitClose`. Receivers, executors, sockets, and multicast/wake
   locks have symmetric cleanup. ViewModels hold no Activity, View, or short-lived Context.
+- CameraX: every `ImageProxy` closes on all paths, exceptions included (one unclosed frame stalls
+  analysis); use cases unbind and the analyzer executor shuts down with their owner; analyzer
+  results reach UI state on main.
 
 ## 10. UI, navigation, and accessibility
 
 - Restarted collection does not replay mutations. State is immutable and coherent. One-off events
   have explicit loss/replay semantics; critical pending work never lives only in an event stream.
 - Composition has no uncontrolled side effects; effect keys match the intended lifetime.
+  `remember` keys cover every captured input; long-running effects read changing callbacks via
+  `rememberUpdatedState`; no state is written after being read in the same frame (backwards write,
+  recomposition loop). Stability annotations, `contentType`, and recomposition counts are not
+  findings without measurement.
 - Distinguish recomposition, configuration change, recreation, back-stack restore, process death,
-  and reboot. Saved state is for small inputs only.
+  and reboot. Saved state is for small inputs only. User input and in-progress UI state that must
+  survive recreation (rotation, fold, resize, locale, theme) uses `rememberSaveable` or the
+  ViewModel, not `remember`. `configChanges` or orientation locks hide state loss; they do not fix
+  it.
 - Validate navigation arguments and intent extras; links and notification actions cannot bypass
-  confirmation. Handle `onNewIntent` and repeated delivery. Preserve predictive back.
-- Stable unique lazy-list keys where identity matters. Edge-to-edge handles bars, IME, cutouts.
-  Resize, fold, multi-window, and TV preserve task state.
+  confirmation. Handle `onNewIntent` and repeated delivery.
+- Back: `enableOnBackInvokedCallback` is not `false`; back logic lives in `BackHandler` or
+  `OnBackPressedCallback`, never `onBackPressed()`/`KEYCODE_BACK`. A handler enabled when it will
+  not consume back suppresses the predictive back-to-home preview.
+- Stable unique lazy-list keys where identity matters. Resize, fold, multi-window, and TV preserve
+  task state.
+- Edge-to-edge (§5): each Activity calls `enableEdgeToEdge()` before `setContent`, or is checked
+  both below and on API 35. Scaffold padding goes to list `contentPadding` with
+  `consumeWindowInsets`, not to the parent; insets are applied once. FABs and bottom controls
+  clear the navigation bar. Focused text fields stay above the IME (`adjustResize` plus
+  `imePadding` placed before `verticalScroll`, or Scaffold insets, not both). Full-screen dialogs
+  (`usePlatformDefaultWidth = false` and `fillMaxSize`) set `decorFitsSystemWindows = false`.
+  Report only content that is obscured, untappable, or hidden.
 - Accessibility: descriptions, roles, state, traversal; D-pad focus (TV); touch targets and
   contrast; font scale, RTL, long translations; nothing conveyed by color alone.
 
@@ -230,9 +275,23 @@ Trace startup, readiness, shutdown, failure, cancellation, upgrade, and parent d
 
 - Exported state is intentional in the merged manifest. Exported components validate actions,
   extras, URIs, and callers; custom permissions (`CONFIG_APP`, `RECEIVE_SYNC_STATUS`) are
-  `signature`. Nested intents and URI grants are validated before forwarding.
-- PendingIntents are `FLAG_IMMUTABLE` with explicit targets unless mutation is required.
-- `FileProvider` paths and grants are narrow.
+  `signature`. A forwarded nested intent has `FLAG_GRANT_*_URI_PERMISSION` stripped, `selector`
+  cleared, and an allowlisted component pinned.
+- Exported receivers check `intent.action`: an explicit intent reaches them with any unprotected
+  action. `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` are protected; custom actions are not.
+  Dynamic receivers use `RECEIVER_NOT_EXPORTED`; at minSdk < 33 the merged manifest must declare
+  `${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` as `signature`.
+- Activities reused through `singleTask`/`singleTop` call `setIntent` and validate in `onNewIntent`
+  exactly as in `onCreate`.
+- Caller identity never comes from extras, package-name strings,
+  `PendingIntent.getCreatorPackage()`, or `Binder.getCallingUid()` in `onReceive` (it returns this
+  app's UID). `checkCallingOrSelfPermission` passes on this app's own grants (confused deputy). A
+  receiver's `android:permission` is its sender check.
+- Outgoing broadcasts carry a receiver permission or an explicit package; no sticky broadcasts.
+- PendingIntents are `FLAG_IMMUTABLE` with explicit targets unless mutation is required; a mutable
+  one always names an explicit component.
+- `FileProvider` is not exported and grants per URI. Its `external-path "."` is broad by design
+  (sync folders live anywhere); report it only if a caller can influence which file is granted.
 - No secret in source, resources, BuildConfig, assets, or native strings. API key, GUI
   credentials, private keys, QR payloads, and personal data stay out of logs, intents, and
   exports. Credential rotation invalidates cached clients and in-flight work.
@@ -241,6 +300,9 @@ Trace startup, readiness, shutdown, failure, cancellation, upgrade, and parent d
 - Permissions: denial, revocation, auto-reset, one-time and approximate grants are normal states.
   Each requested permission (location for SSID, camera for QR, `MANAGE_EXTERNAL_STORAGE`,
   `ACCESS_LOCAL_NETWORK`, background location) is used and justifiable under store policy.
+  Background location is requested in a separate step after foreground location is granted (API
+  30+ ignores a combined request). Grants are re-checked at use, never cached; protected calls
+  handle `SecurityException`. Permanent denial routes to app settings, with no request loop.
 
 ## 13. Performance
 
@@ -249,7 +311,8 @@ unbounded behavior, or strong evidence of blocking work on a critical path. Look
 I/O, preference, subprocess, and provider work; startup and DI creation; large parsing (config XML,
 event JSON, logs); unbounded buffers; work repeated on lifecycle restarts. Allocation,
 recomposition counts, or dispatcher switches alone are not findings. A debug pass does not prove
-release behavior.
+release behavior: measure only a non-debuggable, R8-enabled build, with a Perfetto trace where
+timing is claimed.
 
 ## 14. Verification
 
@@ -263,14 +326,18 @@ approved): process death around config writes; committed request with lost respo
 stale events; malformed or interrupted import/export, disk full, denied access; native start
 failure, occupied port, restart, shutdown mid-sync; app death with surviving child and the reverse;
 recreation vs. process death; upgrade, reboot, boot-start with run conditions; cancellation while
-waiting, executing, and reporting. Prefer barriers and controllable clocks over sleeps.
+waiting, executing, and reporting. Prefer barriers and controllable clocks over sleeps. When fixes
+are authorized, first tests are JVM tests in `app/src/test` using fakes; no Hilt and no new test
+dependency without approval. Off-main View access shows up on a debuggable build after
+`adb shell am compat enable ENFORCE_THREAD_CHECKS_ON_VIEW_ROOT_IMPL_APIS <package>`.
 
 Invariants: acknowledged data stays recoverable; failure never shows as success; retries never
 repeat destructive effects; restart reconciles with the core; old generations never overwrite
 current state; no unowned child, leaked resource, or held lock remains.
 
-Device matrix: API 24–25 (legacy `Process`), API 37, packaged ABIs and 16 KB pages, low memory,
-gesture and 3-button nav, TV/D-pad, resize/fold, font scale, RTL.
+Device matrix: API 24–25 (legacy `Process`), 34 vs. 35 (edge-to-edge enforcement), 36+ (predictive
+back, large-screen resizability), 37, packaged ABIs and 16 KB pages, low memory, gesture and
+3-button nav, TV/D-pad, resize/fold, font scale, RTL.
 
 ## 15. Report requirements
 
