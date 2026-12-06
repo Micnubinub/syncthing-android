@@ -11,21 +11,21 @@
     <string name="welcome_text">Syncthing è una applicazione open source per la sincronizzazione di file. Per condividere dati con altri dispositivi, è necessario aggiungere il rispettivo ID dispositivo univoco all\'elenco. Successivamente sarà possibile scegliere quali cartelle sincronizzare con quali dispositivi.\n\nSegnalare su GitHub eventuali problemi riscontrati.</string>
     <!-- Slide "Storage Permission" -->
     <string name="storage_permission_title">Autorizzazione Memoria</string>
-    <string name="storage_permission_desc">Alt-Syncthing deve accedere alla tua memoria per poter sincronizzare i file.</string>
-    <string name="dialog_all_files_access_not_supported">Il tuo dispositivo non supporta l\'accesso a tutti i file</string>
+    <string name="storage_permission_desc">Alt-Syncthing deve accedere alla memoria del disposiitvo per poter sincronizzare i file.</string>
+    <string name="dialog_all_files_access_not_supported">Il dispositivo non supporta l\'accesso a tutti i file</string>
     <!-- Slide "Ignore battery optimizations" -->
     <string name="ignore_doze_permission_title">Ottimizzazione della batteria</string>
-    <string name="ignore_doze_permission_os_notice">Su Android TV può accadere che l\'app venga terminata mentre è in esecuzione in background. Una soluzione è disponibile nella wiki a \'%1$s/%2$s\'.</string>
+    <string name="ignore_doze_permission_os_notice">Su Android TV può accadere che l\'app venga terminata mentre è in esecuzione in background. Una soluzione è disponibile sul wiki all\'indirizzo \"%1$s/%2$s\".</string>
     <string name="ignore_doze_permission_desc">Android potrebbe interrompere la sincronizzazione dopo un po\' di tempo. Per evitarlo, disattiva le ottimizzazioni batteria. Alcuni dispositivi hanno funzioni aggiuntive per chiudere le app: dovresti aggiungere Alt-Syncthing anche alle loro eccezioni.</string>
     <string name="toast_ignore_doze_permission_required">Questa app funziona correttamente solo se è stata esclusa dalla modalità di risparmio energetico \"doze\".</string>
     <string name="dialog_disable_battery_optimizations_not_supported">Questo dispositivo non supporta la disabilitazione delle ottimizzazioni della batteria</string>
     <!-- Slide "Location Permission" -->
-    <string name="location_permission_title">Autorizzazione Posizione</string>
+    <string name="location_permission_title">Autorizzazione posizione</string>
     <string name="location_permission_desc">Alt-Syncthing può essere configurato per funzionare solo con alcune reti Wi-Fi. Android richiede che l\'app utilizzi il permesso di posizione per leggere il nome della Wi-Fi in uso. Se vuoi questa funzionalità, premi il pulsante qui sopra. Puoi saltare questo passo, consulta la nostra privacy policy per ulteriori dettagli.</string>
     <string name="location_permission_desc_api_29">Consiglio per Android 10+: \"Permetti sempre\"</string>
     <!-- Slide "Key Generation" -->
-    <string name="key_generation_title">Generazione Chiavi</string>
-    <string name="key_generation_success">Sono state generate delle chiavi sicure per lo scambio di dati privato.</string>
+    <string name="key_generation_title">Generazione chiavi</string>
+    <string name="key_generation_success">Le chiavi di sicurezza per lo scambio di dati privati sono state generate con successo.</string>
     <!-- Generic texts used everywhere -->
     <string name="back">Indietro</string>
     <string name="cont">Continua</string>
@@ -47,7 +47,7 @@
     <string name="photo_shoot_intro_welcome_title">Benvenuto in Fotocamera Alt-Syncthing</string>
     <string name="photo_shoot_intro_permission_title">Autorizzazioni necessarie</string>
     <string name="photo_shoot_intro_no_camera">Questo dispositivo non ha una fotocamera.</string>
-    <string name="photo_shoot_intro_missing_permissions">Sono necessari i permessi di memoria e fotocamera per continuare.</string>
+    <string name="photo_shoot_intro_missing_permissions">Per continuare, è necessario concedere l\'autorizzazione all\'accesso alla memoria e alla fotocamera.</string>
     <string name="grant_storage_permission">Concedi permesso memoria</string>
     <string name="grant_camera_permission">Concedi permesso fotocamera</string>
     <string name="photo_shoot_intro_permission_desc">Fotocamera Alt-Syncthing richiede il tuo permesso per scattare foto e salvarle sul tuo dispositivo. Questa funzione è opzionale. Per usarla, concedi i permessi e tocca \"Continua\". Creeremo una cartella \'Fotocamera Alt-Syncthing\' che potrai condividere con i gli altri dispositivi Syncthing.</string>
@@ -699,8 +699,8 @@
     <string name="qs_schedule_label">Esegui per 5 minuti</string>
     <string name="qs_schedule_disabled">Programmazione disabilitata</string>
     <string name="qs_schedule_label_minutes" tools:ignore="PluralsCandidate">Eseguito per %1$d minuti</string>
-    <string name="notification_permission_desc">Necessario per mostrare notifiche relative a nuove connessioni di dispositivi, richieste di condivisione di cartelle e per mantenere il servizio vivo e connesso.</string>
-    <string name="toast_notification_permission_required">Alt-Syncthing richiede il permesso di notifica per mantenere il servizio in vita e connesso.</string>
+    <string name="notification_permission_desc">Necessario per visualizzare le notifiche relative alle nuove connessioni dei dispositivi e alle richieste di condivisione delle cartelle, nonché per mantenere attivo e connesso il servizio.</string>
+    <string name="toast_notification_permission_required">Alt-Syncthing richiede l\'autorizzazione alle notifiche per mantenere attivo e connesso il proprio servizio.</string>
     <string name="notification_permission_title">Autorizzazione di notifica</string>
     <string name="dialog_confirm_skip_ignore_doze_permission">Attenzione: Se SyncthingNative viene interrotto e fa qualcosa di strano, la responsabilità è vostra. Saltate solo se il vostro dispositivo non supporta l\'autorizzazione. Saltare davvero?</string>
     <string name="autoAcceptFolders">Auto Accetta</string>
@@ -750,4 +750,6 @@
     <string name="category_battery">Batteria</string>
     <string name="category_connections">Connessioni</string>
     <string name="state_loading">Caricamento...</string>
+    <string name="category_general">Generali</string>
+    <string name="category_advanced">Avanzate</string>
 </resources>

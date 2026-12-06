@@ -625,4 +625,16 @@
     <string name="toggle_password_visibility">Превключване видимостта на паролата</string>
     <string name="allow_overwrite_files_title">Презаписване на съществуващи файлове</string>
     <string name="allow_overwrite_files_summary">Когато друго приложение споделя файлове в някоя от управляваните папки.</string>
+    <string name="device_id_qr_code">QR код за идентификатор на устройството</string>
+    <string name="close_device_id">Затвори идентификатора на устройството</string>
+    <string name="copy">Копирай</string>
+    <string name="category_wifi">Wi-Fi</string>
+    <string name="category_mobile_data">Мобилни данни</string>
+    <string name="category_battery">Батерия</string>
+    <string name="category_schedule">График</string>
+    <string name="category_general">Общи</string>
+    <string name="category_connections">Връзки</string>
+    <string name="category_advanced">Разширени</string>
+    <string name="sttrace_none_selected">Няма функция за дебъгване</string>
+    <string name="state_loading">Зареждане...</string>
 </resources>

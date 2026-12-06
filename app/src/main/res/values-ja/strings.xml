@@ -559,4 +559,18 @@
     <string name="deviceEncryptionPasswordHint">信頼できない場合は暗号化パスワードを入力してください</string>
     <string name="folder_pause">フォルダを一時停止</string>
     <string name="folder_run_script_caption">スクリプトを実行</string>
+    <plurals name="conflicts">
+        <item quantity="other">%1$d 個の競合</item>
+    </plurals>
+    <string name="device_id_qr_code">デバイス ID の QR コード</string>
+    <string name="copy">コピー</string>
+    <string name="category_wifi">Wi-Fi</string>
+    <string name="category_mobile_data">モバイルデータ</string>
+    <string name="category_battery">バッテリー</string>
+    <string name="category_schedule">スケジュール</string>
+    <string name="category_general">一般</string>
+    <string name="category_connections">接続</string>
+    <string name="category_advanced">高度な設定</string>
+    <string name="preference_app_theme_follow_system">システムに従う</string>
+    <string name="run_conditions_summary">Syncthing を実行するタイミングを決定するには以下のオプションを使用してください。</string>
 </resources>

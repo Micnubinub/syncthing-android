@@ -4,7 +4,7 @@
     <string name="app_description">Um aplicativo aberto, confiável e descentralizado para sincronização de arquivos.</string>
     <!-- FirstStartActivity -->
     <!-- Title for dialog displayed on first start -->
-    <string name="welcome_title">Boas-vindas ao Alt-Syncthing para Android</string>
+    <string name="welcome_title">Bem-vindo ao\nAlt-Syncthing para Android</string>
     <!-- Welcome wizard -->
     <!-- Slide "Introduction" -->
     <string name="introduction">Introdução</string>
@@ -720,4 +720,39 @@
     <string name="category_advanced">Avançado</string>
     <string name="sttrace_none_selected">Sem opção de depuração</string>
     <string name="state_loading">Carregando...</string>
+    <string name="local_network_permission_title">Permissão de rede local</string>
+    <string name="local_network_permission_desc">No Android 17 e versões mais recentes, o acesso à rede local requer permissão explícita. Isso é necessário para descoberta local e transferências diretas na sua LAN.</string>
+    <string name="more_options">Mais opções</string>
+    <string name="show_exact_times">Mostrar horários exatos</string>
+    <string name="web_gui_load_failed">Não foi possível carregar a interface web. Capture um registro e reporte isso.</string>
+    <string name="state_saving">Salvando...</string>
+    <string name="no_app_to_open_link">Nenhum app disponível para abrir este link.</string>
+    <string name="webui_custom_cert_title">Certificado HTTPS personalizado</string>
+    <string name="webui_custom_cert_summary">Use seu próprio certificado para a interface web local</string>
+    <string name="custom_cert_explanation">Substitua o certificado autoassinado integrado do Syncthing pelo seu próprio. Escolha o certificado (PEM, incluindo a cadeia completa) e sua chave privada, verifique os resultados da validação e aplique. O Syncthing será reiniciado para carregar o novo certificado; se não conseguir voltar a ficar online, o certificado anterior será restaurado automaticamente.\n\nPara um certificado assinado por sua própria CA, instale primeiro o certificado raiz dessa CA neste dispositivo (Configurações → Segurança → Instalar um certificado CA).</string>
+    <string name="custom_cert_current_title">Certificado atual</string>
+    <string name="custom_cert_current_none">Nenhum certificado encontrado.</string>
+    <string name="custom_cert_subject">Assunto: %1$s</string>
+    <string name="custom_cert_issuer">Emissor: %1$s</string>
+    <string name="custom_cert_expires">Expira: %1$s</string>
+    <string name="custom_cert_self_signed">Autoassinado (padrão)</string>
+    <string name="custom_cert_ca_signed">Assinado por CA</string>
+    <string name="custom_cert_select_cert">Selecione o certificado (.pem)</string>
+    <string name="custom_cert_select_key">Selecione a chave privada (.pem)</string>
+    <string name="custom_cert_not_selected">Não selecionado</string>
+    <string name="custom_cert_apply">Aplicar certificado</string>
+    <string name="custom_cert_reset_title">Redefinir para certificado gerado automaticamente</string>
+    <string name="custom_cert_reset_summary">Exclui o certificado personalizado e deixa o Syncthing criar um novo autoassinado</string>
+    <string name="custom_cert_reset_question">Substituir o certificado atual por um autoassinado recém-gerado?</string>
+    <string name="custom_cert_applying">Aplicando – reiniciando o Syncthing…</string>
+    <string name="custom_cert_applied">Certificado aplicado.</string>
+    <string name="custom_cert_applied_pending">Salvo. Ele entrará em vigor na próxima vez que o Syncthing for iniciado.</string>
+    <string name="custom_cert_failed">Não foi possível aplicar o certificado: %1$s</string>
+    <string name="custom_cert_reset_done">Redefinir para um novo certificado autoassinado.</string>
+    <string name="custom_cert_file_too_large">Esse arquivo é muito grande para ser um certificado ou uma chave.</string>
+    <string name="custom_cert_read_failed">Não foi possível ler o arquivo selecionado.</string>
+    <string name="cert_check_chain">Cadeia de certificados</string>
+    <string name="cert_check_trust">Confiável por este dispositivo</string>
+    <string name="cert_check_validity">Período de validade</string>
+    <string name="cert_check_key">Chave privada</string>
 </resources>

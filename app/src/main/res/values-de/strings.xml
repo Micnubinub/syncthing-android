@@ -4,7 +4,7 @@
     <string name="app_description">Eine offene, vertrauenswürdige und dezentralisierte Anwendung zur Dateisynchronisation.</string>
     <!-- FirstStartActivity -->
     <!-- Title for dialog displayed on first start -->
-    <string name="welcome_title">Willkommen bei Alt-Syncthing für Android</string>
+    <string name="welcome_title">Willkommen bei\nAlt-Syncthing für Android</string>
     <!-- Welcome wizard -->
     <!-- Slide "Introduction" -->
     <string name="introduction">Einführung</string>
@@ -21,7 +21,7 @@
     <string name="dialog_disable_battery_optimizations_not_supported">Dieses Gerät unterstützt das Deaktivieren der Batterielaufzeit-Optimierung nicht</string>
     <!-- Slide "Location Permission" -->
     <string name="location_permission_title">Standortberechtigung</string>
-    <string name="location_permission_desc">Alt-Syncthing kann eingestellt werden, in bestimmten WLAN-Netzwerken zu arbeiten. Android erfordert, dass die App über die Standortberechtigung verfügt, um den Namen des aktiven Wi-Fi-Netzwerks auszulesen. Wenn Sie diese Funktion verwenden möchten, betätigen Sie die Schaltfläche oben. Sie können diesen Schritt überspringen. Weitere Informationen finden Sie in unserer Datenschutzerklärung.</string>
+    <string name="location_permission_desc">Alt-Syncthing kann so konfiguriert werden, dass es nur in ausgewählten WLANs ausgeführt wird. Android verlangt, dass die App über die Standortberechtigung verfügt, um den Namen des aktiven WLAN-Netzwerks auszulesen. Wenn Sie diese Funktion nutzen möchten, bitte auf die Schaltfläche oben tippen. Sie können diesen Schritt auch überspringen. Weitere Informationen finden Sie in unserer Datenschutzerklärung.</string>
     <string name="location_permission_desc_api_29">Android 10+ Tipp: „Immer zulassen“</string>
     <!-- Slide "Key Generation" -->
     <string name="key_generation_title">Schlüsselerstellung</string>
@@ -301,26 +301,26 @@
     <string name="run_on_wifi_title">Bei WLAN-Verbindung starten</string>
     <string name="run_on_wifi_summary">Starten, wenn das Gerät mit einem WLAN- oder Kabelnetzwerk verbunden ist.</string>
     <string name="run_on_metered_wifi_title">Bei getakteter WLAN-Verbindung starten</string>
-    <string name="run_on_metered_wifi_summary">Starten, wenn das Gerät mit einem getakteten WLAN-Netzwerk wie z. B. einem Hotspot- oder Tethering-Netzwerk verbunden ist. Achtung: Wenn viele Daten synchronisiert werden, kann dies zu einen hohen Verbrauch des verfügbaren Datenvolumens führen.</string>
+    <string name="run_on_metered_wifi_summary">Starten, wenn das Gerät mit einem getakteten WLAN wie z. B. einem Hotspot- oder Tethering-Netzwerk verbunden ist. Achtung: Wenn viele Daten synchronisiert werden, kann dies zu einen hohen Verbrauch des verfügbaren Datenvolumens führen.</string>
     <string name="run_on_whitelisted_wifi_title">Bei ausgewählten WLANs starten</string>
-    <string name="specify_wifi_ssid_whitelist">WLAN-Netzwerke auswählen</string>
+    <string name="specify_wifi_ssid_whitelist">WLANs auswählen</string>
     <string name="run_on_whitelisted_wifi_networks">Ausgewählte WLANs: %1$s</string>
-    <string name="wifi_ssid_whitelist_empty">Keine WLAN-Netzwerke ausgewählt. Klicken, um Netzwerke zu wählen.</string>
+    <string name="wifi_ssid_whitelist_empty">Keine WLANs ausgewählt. Klicken, um Netzwerke zu wählen.</string>
     <string name="sync_only_wifi_ssids_wifi_turn_on_wifi">Bitte WLAN aktivieren, um Netzwerke auszuwählen.</string>
     <string name="sync_only_wifi_ssids_wifi_turn_on_location">Bitte den Standort einschalten, um Netzwerke auszuwählen.</string>
     <string name="sync_only_wifi_ssids_need_to_grant_location_permission">Bitte die Standortberechtigung gewähren, um diese Funktion nutzen zu können.</string>
     <string name="sync_only_wifi_ssids_location_permission_rejected_dialog_title">Berechtigung benötigt</string>
     <string name="sync_only_wifi_ssids_location_permission_rejected_dialog_content">Ab Android 8.1 ist der Standortzugriff erforderlich, um WLAN-Namen ermitteln zu können. Daher kann diese Funktion nur genutzt werden, wenn diese Berechtigung erteilt wird.</string>
     <string name="power_source_title">Starten, wenn Gerät betrieben wird über</string>
-    <string name="power_source_ac_and_battery_power">Ladegerät und Akku</string>
-    <string name="power_source_ac_power">Ladegerät</string>
-    <string name="power_source_battery_power">Akku</string>
+    <string name="power_source_ac_and_battery_power">Netzbetrieb und Akkubetrieb.</string>
+    <string name="power_source_ac_power">Netzbetrieb.</string>
+    <string name="power_source_battery_power">Akkubetrieb.</string>
     <string name="respect_battery_saving_title">Android Energiesparmodus berücksichtigen</string>
     <string name="respect_battery_saving_summary">Syncthing stoppen, wenn der Energiesparmodus aktiv ist.</string>
     <string name="respect_master_sync_title">„Autom. Datensynchronisierung“ berücksichtigen</string>
     <string name="respect_master_sync_summary">Stoppt Syncthing, sobald die „Automatische Datensynchronisierung“ in Android ausgeschaltet wird.</string>
     <string name="run_in_flight_mode_title">Ohne Netzwerkverbindung starten</string>
-    <string name="run_in_flight_mode_summary">Durch Aktivieren der Option wird Syncthing auch dann laufen, wenn das Gerät offline ist. Dies aktivieren, wenn das Telefon Probleme beim Erkennen von manuell hergestellten WLAN-Verbindungen im Flugmodus hat.</string>
+    <string name="run_in_flight_mode_summary">Wenn diese Option aktiviert ist, wird Syncthing auch ausgeführt, wenn keine Netzwerkverbindung besteht. Aktivieren, wenn das Gerät während des Flugmodus Probleme hat, manuell hergestellte WLAN-Verbindungen zu erkennen.</string>
     <string name="run_on_time_schedule_title">Gemäß Zeitplan synchronisieren</string>
     <string name="run_on_time_schedule_summary">Durch Aktivieren dieser Option wird versucht, stündlich für eine konfigurierte Dauer zu synchronisieren, wenn die Ausführungsbedingungen erfüllt sind und seit der letzten Synchronisierung ein bestimmter Zeitraum verstrichen ist. Dies kann eine Menge Batterie einsparen, erfordert jedoch, dass Synchronisierungspartner online sind. Hinweis: Dies kann unvollständige temporäre Dateien zurücklassen, bis die nächste geplante Synchronisierung stattfindet und abgeschlossen ist.</string>
     <string name="sync_duration_minutes_title">Dauer des Synchronisationszyklus</string>
@@ -522,25 +522,25 @@
     <string name="reason_not_while_auto_sync_data_disabled">Syncthing läuft nicht, weil in Android die „Automatische Datensynchronisation“ ausgeschaltet ist.</string>
     <!-- … Mobile data -->
     <string name="reason_mobile_data_disallowed">Syncthing wurde nicht konfiguriert, die mobile Datenverbindung zu nutzen.</string>
-    <string name="reason_on_mobile_data">Syncthing darf die mobile Datenverbindung nutzen.</string>
-    <string name="reason_not_on_mobile_data">Syncthing darf bei mobiler Datenverbindung laufen, jedoch sind mobile Daten nicht verbunden.</string>
+    <string name="reason_on_mobile_data">Syncthing darf bei mobiler Datenverbindung ausgeführt werden.</string>
+    <string name="reason_not_on_mobile_data">Syncthing darf bei mobiler Datenverbindung ausgeführt werden, es besteht jedoch keine mobile Datenverbindung.</string>
     <!-- … Roaming -->
     <string name="reason_on_roaming_nonroaming_mobile_data">Syncthing darf bei mobilen Roaming- und Nicht-Roaming-Datenverbindungen ausgeführt werden.</string>
     <string name="reason_on_nonroaming_mobile_data">Syncthing darf auf mobilen Datenverbindungen ohne Roaming ausgeführt werden. Die aktive Verbindung ist ohne Roaming.</string>
     <string name="reason_not_nonroaming_mobile_data">Syncthing läuft nicht, da verboten wurde, dass es auf mobilen Datenverbindungen mit Roaming läuft.</string>
-    <string name="reason_wifi_disallowed">Syncthing wurde verboten, die WLAN- oder Kabelverbindung zu nutzen.</string>
+    <string name="reason_wifi_disallowed">Syncthing darf nicht über WLAN oder Ethernet ausgeführt werden.</string>
     <string name="reason_on_wifi">Syncthing darf bei WLAN-Verbindung laufen und WLAN ist gerade verbunden.</string>
     <string name="reason_not_on_wifi">Syncthing darf bei WLAN-Verbindung laufen, jedoch ist WLAN gerade nicht verbunden oder das Telefon befindet sich im Flugzeugmodus.</string>
     <string name="reason_on_metered_nonmetered_wifi">Syncthing darf bei getakteter und nicht-getakteter WLAN-Verbindung laufen.</string>
-    <string name="reason_on_whitelisted_wifi">Syncthing darf im aktuellen WLAN-Netzwerk laufen.</string>
-    <string name="reason_not_on_whitelisted_wifi">Syncthing läuft nicht, weil der Name des aktuellen WLAN-Netzwerks nicht auf der weißen Liste steht.</string>
-    <string name="reason_on_nonmetered_wifi">Syncthing darf bei nicht-getakteter WLAN-Verbindung laufen. Die aktive WLAN-Verbindung ist nicht-getaktet.</string>
-    <string name="reason_not_nonmetered_wifi">Syncthing läuft nicht, weil verboten wurde, dass es bei getakteten WLAN-Verbindungen läuft.</string>
-    <string name="reason_location_unavailable">In den Einstellungen ist „In ausgewählten WLAN-Netzwerken starten“ aktiviert. Die Android-Standorterfassung ist derzeit ausgeschaltet. Aufgrund von Android-Beschränkungen kann Syncthing den aktuellen WLAN-Netzwerknamen nicht ermitteln, um zu entscheiden, ob es starten soll. Lösung: Den Standort einschalten, Standortberechtigung erteilen und WLAN erneut verbinden.</string>
+    <string name="reason_on_whitelisted_wifi">Syncthing darf im aktuellen WLAN laufen.</string>
+    <string name="reason_not_on_whitelisted_wifi">Syncthing läuft nicht, weil der Name des aktuellen WLANs nicht auf der weißen Liste steht.</string>
+    <string name="reason_on_nonmetered_wifi">Syncthing darf bei nicht getakteter WLAN-Verbindung laufen. Die aktive WLAN-Verbindung ist nicht getaktet.</string>
+    <string name="reason_not_nonmetered_wifi">Syncthing wird nicht ausgeführt, da die Ausführung über getaktete WLAN-Verbindungen nicht erlaubt ist.</string>
+    <string name="reason_location_unavailable">In den Einstellungen ist „In ausgewählten WLANs starten“ aktiviert. Die Android-Standorterfassung ist derzeit ausgeschaltet. Aufgrund von Android-Beschränkungen kann Syncthing den aktuellen WLAN-Netzwerknamen nicht ermitteln, um zu entscheiden, ob es starten soll. Lösung: Den Standort einschalten, Standortberechtigung erteilen und WLAN erneut verbinden.</string>
     <string name="reason_on_flight_mode">Syncthing läuft, weil erlaubt wurde, dass es bei eingeschaltetem Flugzeugmodus läuft.</string>
     <string name="reason_run_condition_monitor_not_instantiated">Laufkonditionen-Überwachung ist nicht instantiiert. Bitte die App neu starten und einen Fehlerbericht erstellen, falls das Problem nach dem Neustart nicht verschwindet.</string>
     <!-- Sync Conditions Dialog -->
-    <string name="custom_wifi_ssid_whitelist_empty">Es sind keine WLAN-Netzwerknamen auf der Erlaubt-Liste. Bitte welche in den Einstellungen festlegen.</string>
+    <string name="custom_wifi_ssid_whitelist_empty">Es sind keine WLAN-Namen auf der Erlaubt-Liste. Bitte welche in den Einstellungen festlegen.</string>
     <!-- SyncthingService -->
     <!-- Text for the exit button on the drawer -->
     <string name="exit">Beenden</string>
@@ -736,7 +736,7 @@
     <string name="toggle_password_visibility">Passwort ein-/ausblenden</string>
     <string name="allow_overwrite_files_title">Überschreiben vorhandener Dateien zulassen</string>
     <string name="allow_overwrite_files_summary">Wenn eine andere App Dateien in einem unserer Ordner freigibt.</string>
-    <string name="state_loading">Laden...</string>
+    <string name="state_loading">Laden …</string>
     <string name="sttrace_none_selected">Keine Debugging-Funktion</string>
     <string name="category_advanced">Erweiterung</string>
     <string name="category_connections">Verbindungen</string>
@@ -744,4 +744,43 @@
     <string name="category_schedule">Planen</string>
     <string name="category_battery">Akku</string>
     <string name="device_id_qr_code">Geräte ID QR Code</string>
+    <string name="local_network_permission_title">Berechtigung für das lokale Netzwerk</string>
+    <string name="local_network_permission_desc">Unter Android 17 oder neuer ist zum Zugriff auf das lokale Netzwerk eine explizite Berechtigung erforderlich. Dies wird für die lokale Geräteerkennung und zum direkten Datenaustausch im LAN benötigt.</string>
+    <string name="close_device_id">Geräte-ID schließen</string>
+    <string name="copy">Kopieren</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="show_exact_times">Genaue Zeiten anzeigen</string>
+    <string name="web_gui_load_failed">Konnte die Weboberfläche nicht laden. Bitte nimm ein Protokoll auf und melde dies.</string>
+    <string name="category_wifi">WLAN</string>
+    <string name="category_mobile_data">Mobile Daten</string>
+    <string name="state_saving">Speichern …</string>
+    <string name="no_app_to_open_link">Keine App zum Öffnen dieses Links vorhanden.</string>
+    <string name="webui_custom_cert_title">Eigenes HTTPS-Zertifikat</string>
+    <string name="webui_custom_cert_summary">Benutze ein eigenes Zertifikat für die lokale Weboberfläche</string>
+    <string name="custom_cert_explanation">Ersetze Syncthings mitgeliefertes, selbstsigniertes Zertifikat durch dein eigenes. Wähle dazu das Zertifikat (PEM, inklusive der vollständigen Kette) und den zugehörigen privaten Schlüssel aus, prüfe das Ergebnis der Validierung und klicke dann auf \"Zertifikat anwenden\". Syncthing wird sich dann zum Laden des neuen Zertifikat neu starten; sollte es jedoch fehlschlagen, online zu kommen, wird automatisch das vorherige Zertifikat wieder hergestellt.\n\nFür ein Zertifikat, das von deiner eigenen CA signiert wurde, installiere zuerst das Root-Zertifikat dieser CA auf dem Gerät (Einstellungen → Sicherheit → ein CA-Zertifikat installieren).</string>
+    <string name="custom_cert_current_title">Aktuelles Zertifikat</string>
+    <string name="custom_cert_current_none">Kein Zertifikat gefunden.</string>
+    <string name="custom_cert_subject">Betreff: %1$s</string>
+    <string name="custom_cert_issuer">Aussteller: %1$s</string>
+    <string name="custom_cert_expires">Läuft ab am: %1$s</string>
+    <string name="custom_cert_self_signed">Selbstsigniert (Standard)</string>
+    <string name="custom_cert_ca_signed">CA-signiert</string>
+    <string name="custom_cert_select_cert">Zertifikat auswählen (.pem)</string>
+    <string name="custom_cert_select_key">Privaten Schlüssel auswählen (.pem)</string>
+    <string name="custom_cert_not_selected">Nichts ausgewählt</string>
+    <string name="custom_cert_apply">Zertifikat anwenden</string>
+    <string name="custom_cert_reset_title">Zurücksetzen auf automatisch erstelltes Zertifikat</string>
+    <string name="custom_cert_reset_summary">Lösche das eigene Zertifikat und lasse von Syncthing ein neues, selbstsigniertes Zertifikat erstellen</string>
+    <string name="custom_cert_reset_question">Das aktuelle Zertifikat durch ein neugeneriertes, selbstsigniertes Zertifikat ersetzen?</string>
+    <string name="custom_cert_applying">Übernahme – Syncthing wird neu gestartet …</string>
+    <string name="custom_cert_applied">Zertifikat angewendet.</string>
+    <string name="custom_cert_applied_pending">Gespeichert. Wird mit dem nächsten Start von Syncthing aktiv.</string>
+    <string name="custom_cert_failed">Konnte das Zertifikat %1$s nicht anwenden</string>
+    <string name="custom_cert_reset_done">Zurücksetzen auf neues, selbstsigniertes Zertifikat.</string>
+    <string name="custom_cert_file_too_large">Diese Datei ist für ein Zertifikat oder einen Schlüssel zu groß.</string>
+    <string name="custom_cert_read_failed">Konnte die ausgewählte Datei nicht lesen.</string>
+    <string name="cert_check_chain">Zertifikatskette</string>
+    <string name="cert_check_trust">Von diesem Gerät als vertrauenswürdig eingestuft</string>
+    <string name="cert_check_validity">Gültigkeitsdauer</string>
+    <string name="cert_check_key">Privater Schlüssel</string>
 </resources>
