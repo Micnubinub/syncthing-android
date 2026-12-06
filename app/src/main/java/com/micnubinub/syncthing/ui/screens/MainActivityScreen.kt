@@ -152,11 +152,13 @@ fun MainActivityScreen(
     val deviceIdDialog by viewModel.deviceIdDialog.collectAsStateWithLifecycle()
     val usageReportingDialog by viewModel.usageReportingDialog.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     MainActivityContent(
         serviceState = serviceState,
         state = state,
+        isSyncing = isSyncing,
         modifier = modifier,
         viewModel = viewModel,
         configRouter = configRouter
@@ -237,6 +239,7 @@ private fun <T : MainTabRoute> tabEntries(
 private fun MainActivityContent(
     serviceState: SyncthingService.State,
     state: MainActivityState,
+    isSyncing: Boolean,
     viewModel: MainActivityViewModel,
     configRouter: ConfigRouter?,
     modifier: Modifier = Modifier
@@ -377,7 +380,7 @@ private fun MainActivityContent(
                                 Spacer(modifier.width(8.dp))
                                 SyncStatusButton(
                                     syncState = serviceState,
-                                    isSyncing = state.isSyncing,
+                                    isSyncing = isSyncing,
                                     onClick = onSyncStatusClick
                                 )
                                 Spacer(modifier.weight(1f))

@@ -10,7 +10,6 @@ import com.micnubinub.syncthing.ui.screens.Destination
 import com.micnubinub.syncthing.util.ConfigRouter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,9 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -32,7 +29,6 @@ data class MainActivityState(
     val isLoading: Boolean = false,
     val drawerState: DrawerValue = DrawerValue.Closed,
     val title: String = "Alt-Syncthing",
-    val isSyncing: Boolean = false,
 )
 
 data class DeviceIdDialogData(
@@ -50,7 +46,6 @@ sealed interface MainActivityAction {
 
 class MainActivityViewModel : ViewModel() {
     private val _state = MutableStateFlow(MainActivityState())
-    private var syncStatusJob: Job? = null
 
     val state: StateFlow<MainActivityState> = _state.asStateFlow()
 
@@ -76,26 +71,16 @@ class MainActivityViewModel : ViewModel() {
     val api: StateFlow<RestApi?> = combine(_service, _serviceState) { service, _ -> service?.api }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun setService(service: SyncthingService?) {
-        _service.value = service
-        if (service == null) {
-            syncStatusJob?.cancel()
-            syncStatusJob = null
-            return
-        }
-        observeSyncStatus()
-    }
-
     /**
      * Derives the syncing indicator from the folder-status cache, recomputed whenever
      * the RestApi pushes a folder change over its event stream (StateChanged,
      * FolderSummary, pause/resume) instead of polling the API on an interval. Every
      * service state change re-evaluates it too, since the config may only now be loaded.
+     * Uses WhileSubscribed so folder-state work stops when the UI is not collecting.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeSyncStatus() {
-        syncStatusJob?.cancel()
-        syncStatusJob = combine(api, serviceState) { restApi, _ -> restApi }.flatMapLatest { restApi ->
+    val isSyncing: StateFlow<Boolean> =
+        combine(api, serviceState) { restApi, _ -> restApi }.flatMapLatest { restApi ->
             if (restApi == null) {
                 flowOf(false)
             } else {
@@ -103,9 +88,10 @@ class MainActivityViewModel : ViewModel() {
                     .onStart { emit(Unit) }
                     .map { computeIsSyncing(restApi) }
             }
-        }.onEach { isSyncing ->
-            _state.update { it.copy(isSyncing = isSyncing) }
-        }.launchIn(viewModelScope)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setService(service: SyncthingService?) {
+        _service.value = service
     }
 
     private fun computeIsSyncing(restApi: RestApi): Boolean =
@@ -168,10 +154,5 @@ class MainActivityViewModel : ViewModel() {
         viewModelScope.launch {
             _state.update { it.copy(drawerState = drawerState) }
         }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        syncStatusJob?.cancel()
     }
 }

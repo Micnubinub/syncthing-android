@@ -62,8 +62,15 @@ class RunConditionMonitor(
     private val connectivityManager: ConnectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private var networkCallbackRegistered = false
+    @Volatile
+    private var cachedNetworkCapabilities: NetworkCapabilities? = null
     var runDecisionExplanation: String? = ""
         private set
+
+    private fun updateCachedNetworkCapabilities(capabilities: NetworkCapabilities?) {
+        cachedNetworkCapabilities = capabilities
+        cachedWifiCapabilities = capabilities
+    }
 
     /**
      * Only relevant if the user has enabled turning Syncthing on by
@@ -105,20 +112,43 @@ class RunConditionMonitor(
      * listeners off-main, so the decision was handed to the scope, exactly as
      * [syncStatusObserver] does.
      */
-    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            coroutineScope.launch { updateShouldRunDecision() }
-        }
+    private val networkCallback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        object : ConnectivityManager.NetworkCallback(ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO) {
+            override fun onAvailable(network: Network) {
+                coroutineScope.launch { updateShouldRunDecision() }
+            }
 
-        override fun onLost(network: Network) {
-            coroutineScope.launch { updateShouldRunDecision() }
-        }
+            override fun onLost(network: Network) {
+                updateCachedNetworkCapabilities(null)
+                coroutineScope.launch { updateShouldRunDecision() }
+            }
 
-        override fun onCapabilitiesChanged(
-            network: Network,
-            networkCapabilities: NetworkCapabilities
-        ) {
-            coroutineScope.launch { updateShouldRunDecision() }
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities
+            ) {
+                updateCachedNetworkCapabilities(networkCapabilities)
+                coroutineScope.launch { updateShouldRunDecision() }
+            }
+        }
+    } else {
+        object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                coroutineScope.launch { updateShouldRunDecision() }
+            }
+
+            override fun onLost(network: Network) {
+                updateCachedNetworkCapabilities(null)
+                coroutineScope.launch { updateShouldRunDecision() }
+            }
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities
+            ) {
+                updateCachedNetworkCapabilities(networkCapabilities)
+                coroutineScope.launch { updateShouldRunDecision() }
+            }
         }
     }
 
@@ -742,8 +772,11 @@ class RunConditionMonitor(
 
     private val activeNetworkCapabilities: NetworkCapabilities?
         get() {
+            cachedNetworkCapabilities?.let { return it }
             val network = connectivityManager.activeNetwork ?: return null
-            return connectivityManager.getNetworkCapabilities(network)
+            val capabilities = connectivityManager.getNetworkCapabilities(network)
+            updateCachedNetworkCapabilities(capabilities)
+            return capabilities
         }
 
     private val isFlightMode: Boolean
@@ -790,7 +823,17 @@ class RunConditionMonitor(
      */
     private fun getCurrentWifiSsid(): String? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return (activeNetworkCapabilities?.transportInfo as? WifiInfo)?.ssid
+            val ssid = (cachedNetworkCapabilities?.transportInfo as? WifiInfo)?.ssid
+            if (!ssid.isNullOrBlank() && ssid != WifiManager.UNKNOWN_SSID) {
+                return ssid
+            }
+            // Fall back to the active network's capabilities if we don't yet have a cached
+            // callback update that includes location info.
+            val activeSsid = (activeNetworkCapabilities?.transportInfo as? WifiInfo)?.ssid
+            if (!activeSsid.isNullOrBlank() && activeSsid != WifiManager.UNKNOWN_SSID) {
+                return activeSsid
+            }
+            return null
         }
         // Below API 30 there is no non-deprecated ConnectivityManager API that exposes the
         // SSID, so fall back to WifiManager.
@@ -895,6 +938,11 @@ class RunConditionMonitor(
 
         private const val MIN_SLEEP_INTERVAL_MINUTES = 1
         private const val MIN_SYNC_DURATION_MINUTES = 1
+
+        @Volatile
+        private var cachedWifiCapabilities: NetworkCapabilities? = null
+
+        fun getCachedNetworkCapabilities(): NetworkCapabilities? = cachedWifiCapabilities
     }
 
     /**

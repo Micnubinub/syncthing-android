@@ -11,6 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -118,6 +119,10 @@ fun SettingsTroubleshootingScreen() {
 @Composable
 private fun VerboseLogPreference() {
     val activity = LocalActivity.current
+    val context = LocalContext.current
+    val sharedPreferences = remember(context) {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+    }
     val verboseLog = rememberPreferenceState(Constants.PREF_VERBOSE_LOG, false)
 
     var showAlert by rememberSaveable { mutableStateOf(false) }
@@ -136,9 +141,13 @@ private fun VerboseLogPreference() {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        verboseLog.value = !verboseLog.value
+                        val newValue = !verboseLog.value
+                        // Commit synchronously so the value is persisted before restart.
+                        sharedPreferences.edit()
+                            .putBoolean(Constants.PREF_VERBOSE_LOG, newValue)
+                            .commit()
+                        verboseLog.value = newValue
                         showAlert = false
-                        // restart whole app
                         restartApp(activity)
                     }
                 ) {
@@ -159,15 +168,15 @@ private fun restartApp(activity: Activity?) {
         return
     }
 
-    val stopServiceIntent = Intent(activity, SyncthingService::class.java)
-    activity.stopService(stopServiceIntent)
-
     val context = activity.applicationContext
-    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-    val mainIntent = Intent.makeRestartActivityTask(intent?.component)
+    val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    val mainIntent = launchIntent?.component?.let { Intent.makeRestartActivityTask(it) } ?: return
+
+    // Stop the service and relaunch the app. Avoid killing the process so service teardown
+    // can complete normally.
+    activity.stopService(Intent(activity, SyncthingService::class.java))
     activity.finishAndRemoveTask()
     context.startActivity(mainIntent)
-    Runtime.getRuntime().exit(0)
 }
 
 @Composable

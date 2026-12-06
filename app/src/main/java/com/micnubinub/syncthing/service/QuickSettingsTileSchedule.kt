@@ -132,8 +132,9 @@ class QuickSettingsTileSchedule : TileService(), ServiceConnection, OnServiceSta
                 service.toString()
             )
         )
-        syncthingService = (service as SyncthingServiceBinder).service
-        syncthingService?.registerOnServiceStateChangeListener(this)
+        val boundService = (service as? SyncthingServiceBinder)?.service ?: return
+        syncthingService = boundService
+        boundService.registerOnServiceStateChangeListener(this)
     }
 
     override fun onServiceDisconnected(componentName: ComponentName?) {

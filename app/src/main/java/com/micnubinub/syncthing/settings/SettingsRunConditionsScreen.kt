@@ -54,6 +54,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.micnubinub.syncthing.R
 import com.micnubinub.syncthing.navigation.LocalSyncthingService
 import com.micnubinub.syncthing.service.Constants
+import com.micnubinub.syncthing.service.RunConditionMonitor
 import com.micnubinub.syncthing.service.SyncthingService
 import me.zhanghai.compose.preference.ListPreference
 import me.zhanghai.compose.preference.Preference
@@ -498,11 +499,11 @@ private fun getCurrentWifiSsid(context: Context): String? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val connectivityManager =
             context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = connectivityManager.activeNetwork ?: return null
-        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return null
+        val capabilities = RunConditionMonitor.getCachedNetworkCapabilities()
+            ?: connectivityManager.activeNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
+            ?: return null
         if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
-        val ssid = capabilities.transportInfo as? WifiInfo
-        val raw = ssid?.ssid
+        val raw = (capabilities.transportInfo as? WifiInfo)?.ssid
         return if (raw.isNullOrBlank() || raw == WifiManager.UNKNOWN_SSID) null else raw
     } else {
         // Below API 30 there is no non-deprecated ConnectivityManager API that exposes the

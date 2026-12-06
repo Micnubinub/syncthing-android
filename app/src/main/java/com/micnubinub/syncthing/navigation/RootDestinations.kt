@@ -14,6 +14,7 @@ import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.webkit.SslErrorHandler
@@ -361,6 +362,15 @@ private class OnboardingController(
     fun onPermissionResult(permission: OnboardingPermission, isGranted: Boolean) {
         refreshPermissionState()
         if (!isGranted) {
+            // After a permanent denial the request is a no-op and the page's Continue
+            // button stays disabled forever. Send the user to the app's settings page,
+            // where the permission can be granted; handleOnResume() advances afterwards.
+            val manifestPermission = manifestPermissionFor(permission)
+            if (manifestPermission != null &&
+                !activity.shouldShowRequestPermissionRationale(manifestPermission)
+            ) {
+                openAppSettings()
+            }
             return
         }
         Toast.makeText(context, R.string.permission_granted, Toast.LENGTH_SHORT).show()
@@ -375,6 +385,46 @@ private class OnboardingController(
 
             OnboardingPermission.COARSE_LOCATION, OnboardingPermission.BACKGROUND_LOCATION ->
                 advanceIfCurrentPage(OnboardingPage.LOCATION_PERMISSION)
+        }
+    }
+
+    /**
+     * The framework permission behind an onboarding page, or null when that page does not
+     * request a runtime permission on this platform.
+     */
+    private fun manifestPermissionFor(permission: OnboardingPermission): String? =
+        when (permission) {
+            OnboardingPermission.STORAGE ->
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                } else {
+                    null
+                }
+
+            OnboardingPermission.NOTIFICATION ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Manifest.permission.POST_NOTIFICATIONS
+                } else {
+                    null
+                }
+
+            OnboardingPermission.LOCAL_NETWORK ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+                    Manifest.permission.ACCESS_LOCAL_NETWORK
+                } else {
+                    null
+                }
+
+            OnboardingPermission.COARSE_LOCATION, OnboardingPermission.BACKGROUND_LOCATION -> null
+        }
+
+    private fun openAppSettings() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData("package:${activity.packageName}".toUri())
+        try {
+            activity.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Unable to open the app settings page", e)
         }
     }
 

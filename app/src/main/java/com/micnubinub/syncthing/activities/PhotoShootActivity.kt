@@ -13,6 +13,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -80,7 +81,7 @@ class PhotoShootActivity : ComponentActivity() {
             Log.d(TAG, "User cancelled or failed to take a picture.")
             Toast.makeText(this, R.string.photo_shoot_take_picture_failure, Toast.LENGTH_SHORT)
                 .show()
-            lastPhotoURI = null
+            discardPhoto(lastPhotoURI)
             return@registerForActivityResult
         }
 
@@ -116,6 +117,7 @@ class PhotoShootActivity : ComponentActivity() {
                 finish()
             } else {
                 Log.d(TAG, "Captured image failed verification.")
+                discardPhoto(uri)
                 Toast.makeText(
                     this@PhotoShootActivity,
                     R.string.photo_shoot_take_picture_failure,
@@ -128,6 +130,11 @@ class PhotoShootActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (application as SyncthingApp).component().inject(this)
+        // Restored so the TakePicture result that arrives after process death can still
+        // clear or verify the file it wrote.
+        lastPhotoURI = savedInstanceState
+            ?.getString(STATE_LAST_PHOTO_URI)
+            ?.let { Uri.parse(it) }
 
         // Check if required camera hardware is present.
         if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
@@ -149,15 +156,22 @@ class PhotoShootActivity : ComponentActivity() {
             "prefEnableSyncthingCamera=$prefEnableSyncthingCamera, haveRequiredPermissions=$haveRequiredPermissions"
         )
         if (haveRequiredPermissions && prefEnableSyncthingCamera) {
-            // Take a shortcut and offer to take a picture instantly.
-            Log.v(TAG, "User completed intro and consented before. Warp to take a picture.")
-            openCameraIntent()
-            return
+            if (savedInstanceState == null) {
+                // Take a shortcut and offer to take a picture instantly.
+                Log.v(TAG, "User completed intro and consented before. Warp to take a picture.")
+                openCameraIntent()
+                return
+            }
+            // Recreated while the camera intent is still in front. Its result is delivered
+            // to the restored launcher, so launching another capture would orphan the file
+            // this instance is still waiting for.
+            Log.v(TAG, "Recreated with a pending photo capture. Not relaunching the camera.")
         }
 
         // Show photo shoot intro UI to request required permissions.
         updatePermissions()
 
+        enableEdgeToEdge()
         setContent {
             PhotoShootActivityScreen(
                 viewModel = viewModel,
@@ -172,6 +186,26 @@ class PhotoShootActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         updatePermissions()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_LAST_PHOTO_URI, lastPhotoURI?.toString())
+    }
+
+    /**
+     * Removes the temporary file a cancelled or failed capture left behind.
+     */
+    private fun discardPhoto(uri: Uri?) {
+        if (uri == null) {
+            return
+        }
+        try {
+            contentResolver.delete(uri, null, null)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to delete the discarded photo", e)
+        }
+        lastPhotoURI = null
     }
 
     private fun onContinue() {
@@ -292,5 +326,9 @@ class PhotoShootActivity : ComponentActivity() {
 
     private fun requestCameraPermission() {
         cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+
+    companion object {
+        private const val STATE_LAST_PHOTO_URI = "lastPhotoUri"
     }
 }

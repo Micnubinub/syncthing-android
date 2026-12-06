@@ -202,7 +202,7 @@ class ShareActivity : SyncthingActivity(), OnServiceStateChangeListener {
 
     override fun onServiceConnected(componentName: ComponentName?, iBinder: IBinder?) {
         super.onServiceConnected(componentName, iBinder)
-        val syncthingService = (iBinder as SyncthingServiceBinder).service
+        val syncthingService = (iBinder as? SyncthingServiceBinder)?.service ?: return
         viewModel.setService(syncthingService)
         syncthingService.registerOnServiceStateChangeListener(this)
     }

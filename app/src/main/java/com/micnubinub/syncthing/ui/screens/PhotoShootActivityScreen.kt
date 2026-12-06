@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Save
@@ -68,6 +69,7 @@ private fun PhotoShootActivityContent(
         modifier = modifier
             .fillMaxSize()
             .background(colorResource(R.color.bg_screen4))
+            .safeDrawingPadding()
     ) {
         Box(
             modifier = Modifier

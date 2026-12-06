@@ -140,12 +140,15 @@ class MainActivity : SyncthingActivity(), OnServiceStateChangeListener {
             }
         }
 
-        onNewIntent(intent)
+        if (savedInstanceState == null) {
+            onNewIntent(intent)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
-        lastIntent = intent
         super.onNewIntent(intent)
+        setIntent(intent)
+        lastIntent = intent
     }
 
     public override fun onResume() {
@@ -161,9 +164,14 @@ class MainActivity : SyncthingActivity(), OnServiceStateChangeListener {
         service?.evaluateRunConditions()
     }
 
-    public override fun onDestroy() {
-        super.onDestroy()
+    override fun onPause() {
         service?.unregisterOnServiceStateChangeListener(this)
+        super.onPause()
+    }
+
+    public override fun onDestroy() {
+        service?.unregisterOnServiceStateChangeListener(this)
+        super.onDestroy()
     }
 
     /**
@@ -234,7 +242,7 @@ class MainActivity : SyncthingActivity(), OnServiceStateChangeListener {
 
     override fun onServiceConnected(componentName: ComponentName?, iBinder: IBinder?) {
         super.onServiceConnected(componentName, iBinder)
-        val syncthingService = (iBinder as SyncthingServiceBinder).service
+        val syncthingService = (iBinder as? SyncthingServiceBinder)?.service ?: return
         syncthingService.registerOnServiceStateChangeListener(this)
         viewModel.setService(syncthingService)
         syncthingServiceState = syncthingService

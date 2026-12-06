@@ -167,11 +167,15 @@ class SyncthingRunnable(
         var streamReadScope: CoroutineScope? = null
 
         try {
-            // Android 11 blocks local discovery if we did not acquire MulticastLock.
-            val wifi = context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager
-            multicastLock = wifi.createMulticastLock("multicastLock")
-            multicastLock.acquire()
+            // Android 11 blocks local discovery if we did not acquire MulticastLock. Only
+            // the long-running `serve` commands need it; the one-shot helpers must also
+            // work on devices without Wi-Fi, where getSystemService() returns null.
+            if (commandStrings.getOrNull(1) == "serve") {
+                multicastLock = context.applicationContext
+                    .getSystemService(WifiManager::class.java)
+                    ?.createMulticastLock("multicastLock")
+                    ?.also { it.acquire() }
+            }
 
             /**
              * Setup and run a new syncthing instance

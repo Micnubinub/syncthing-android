@@ -73,12 +73,10 @@ class RemoteCompletion(enableVerboseLog: Boolean) {
             for (device in newDevices) {
                 if (!deviceFolderMap.containsKey(device.deviceID)) {
                     LogV("updateFromConfig: Add device '${getShortenedDeviceId(device.deviceID)}' to cache model")
-                    (AbstractMap.SimpleEntry(
-                        Connection() as Any,
-                        HashMap<String, RemoteCompletionInfo>()
-                    ) as? MutableMap.MutableEntry<Connection?, HashMap<String?, RemoteCompletionInfo?>>)?.let {
-                        deviceFolderMap[device.deviceID] = it
-                    }
+                    deviceFolderMap[device.deviceID] = AbstractMap.SimpleEntry(
+                        Connection(),
+                        HashMap<String?, RemoteCompletionInfo?>()
+                    )
                 }
             }
 
@@ -241,10 +239,10 @@ class RemoteCompletion(enableVerboseLog: Boolean) {
         synchronized(deviceFolderMapLock) {
             // Add device parent node if it does not exist.
             if (!deviceFolderMap.containsKey(deviceId)) {
-                deviceFolderMap[deviceId] = AbstractMap.SimpleEntry<Any, Any?>(
+                deviceFolderMap[deviceId] = AbstractMap.SimpleEntry(
                     Connection(),
                     HashMap<String?, RemoteCompletionInfo?>()
-                ) as MutableMap.MutableEntry<Connection?, HashMap<String?, RemoteCompletionInfo?>>
+                )
             }
             LogV(
                 "setCompletionInfo: Storing " + completionInfo.completion + "% for folder \"" +
@@ -293,10 +291,10 @@ class RemoteCompletion(enableVerboseLog: Boolean) {
         synchronized(deviceFolderMapLock) {
             // Add device parent node if it does not exist.
             if (!deviceFolderMap.containsKey(deviceId)) {
-                deviceFolderMap[deviceId] = AbstractMap.SimpleEntry<Any?, Any?>(
+                deviceFolderMap[deviceId] = AbstractMap.SimpleEntry(
                     Connection(),
                     HashMap<String?, RemoteCompletionInfo?>()
-                ) as MutableMap.MutableEntry<Connection?, HashMap<String?, RemoteCompletionInfo?>>
+                )
             }
 
             if (ENABLE_DEBUG_LOG) {
@@ -309,13 +307,13 @@ class RemoteCompletion(enableVerboseLog: Boolean) {
 
             // Update device status information.
             val updatedEntry: MutableMap.MutableEntry<Connection?, HashMap<String?, RemoteCompletionInfo?>> =
-                AbstractMap.SimpleEntry<Any?, Any?>(
-                    deepCopy<Connection?>(connection, object : TypeToken<Connection>() {}.type),
-                    deepCopy<HashMap<String?, RemoteCompletionInfo?>?>(
+                AbstractMap.SimpleEntry(
+                    deepCopy(connection, object : TypeToken<Connection>() {}.type),
+                    deepCopy(
                         deviceFolderMap[deviceId]?.value,
                         object : TypeToken<HashMap<String?, RemoteCompletionInfo?>>() {}.type
                     )
-                ) as MutableMap.MutableEntry<Connection?, HashMap<String?, RemoteCompletionInfo?>>
+                )
 
             deviceFolderMap.put(deviceId, updatedEntry)
         }

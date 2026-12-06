@@ -47,7 +47,7 @@ abstract class SyncthingActivity : ComponentActivity(), ServiceConnection {
     }
 
     override fun onServiceConnected(componentName: ComponentName?, iBinder: IBinder?) {
-        this.service = (iBinder as SyncthingServiceBinder).service
+        this.service = (iBinder as? SyncthingServiceBinder)?.service
     }
 
     override fun onServiceDisconnected(componentName: ComponentName?) {

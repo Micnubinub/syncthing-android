@@ -397,10 +397,17 @@ class SyncthingService : Service() {
      * and SyncthingNative may be starting in the background meanwhilst or non-present.
      */
     private fun afterFreshServiceInstanceStart() {
-        val state = synchronized(stateLock) { currentState }
-        LogV("afterFreshServiceInstanceStart: Service started from scratch, SyncthingNative is going to STATE_$state meanwhilst ...")
-        if (state == State.DISABLED) {
-            serviceScope.launch {
+        serviceScope.launch {
+            shutdownMutex.withLock {
+                val state = synchronized(stateLock) { currentState }
+                LogV("afterFreshServiceInstanceStart: Service started from scratch, SyncthingNative is going to STATE_$state meanwhilst ...")
+                if (state != State.DISABLED) {
+                    // A core start took the lifecycle lock first. It already recovered any
+                    // interrupted import and loaded the config, so doing it again here
+                    // would write config.xml underneath a running core.
+                    return@withLock
+                }
+
                 // A previous import may have been cut short by process death; put the
                 // original config back before anything reads it.
                 if (!recoverInterruptedImport()) {
@@ -412,28 +419,26 @@ class SyncthingService : Service() {
                         onServiceStateChange(State.ERROR)
                     }
                     stopSelf()
-                    return@launch
+                    return@withLock
                 }
 
                 // Read and parse the config from disk. Held under the core lifecycle lock
                 // because the migration pass may write the file, and a core start must
                 // not interleave with that.
-                shutdownMutex.withLock {
-                    val configXml = ConfigXml(this@SyncthingService)
-                    try {
-                        withContext(Dispatchers.IO) {
-                            configXml.loadConfigAndUpdate()
-                        }
-                    } catch (e: OpenConfigException) {
-                        notificationHandler.showCrashedNotification(
-                            R.string.config_read_failed,
-                            "afterFreshServiceInstanceStart:OpenConfigException"
-                        )
-                        synchronized(stateLock) {
-                            onServiceStateChange(State.ERROR)
-                        }
-                        stopSelf()
+                val configXml = ConfigXml(this@SyncthingService)
+                try {
+                    withContext(Dispatchers.IO) {
+                        configXml.loadConfigAndUpdate()
                     }
+                } catch (e: OpenConfigException) {
+                    notificationHandler.showCrashedNotification(
+                        R.string.config_read_failed,
+                        "afterFreshServiceInstanceStart:OpenConfigException"
+                    )
+                    synchronized(stateLock) {
+                        onServiceStateChange(State.ERROR)
+                    }
+                    stopSelf()
                 }
             }
         }
@@ -623,6 +628,23 @@ class SyncthingService : Service() {
                 onServiceStateChange(State.STARTING)
             }
 
+            // A previous import may have been cut short between the destructive swap and
+            // its commit marker (process death, force stop). Undo it before anything reads
+            // config, keys or the database. This path also covers a START_STICKY restart,
+            // which never reaches afterFreshServiceInstanceStart(). Holding shutdownMutex
+            // keeps a core from starting on the half-swapped data.
+            if (!recoverInterruptedImport()) {
+                notificationHandler.showCrashedNotification(
+                    R.string.config_import_failed_no_path,
+                    "launchStartupTask:recoverInterruptedImport"
+                )
+                synchronized(stateLock) {
+                    onServiceStateChange(State.ERROR)
+                }
+                stopSelf()
+                return@withLock
+            }
+
             config = ConfigXml(this)
             try {
                 withContext(Dispatchers.IO) {
@@ -747,10 +769,6 @@ class SyncthingService : Service() {
      * we check it for safety.
      */
     private fun onApiAvailable() {
-        if (api == null) {
-            Log.e(TAG, "onApiAvailable: Did we stop the binary during startup? mRestApi == null")
-            return
-        }
         synchronized(stateLock) {
             if (currentState != State.STARTING) {
                 Log.e(
@@ -759,17 +777,26 @@ class SyncthingService : Service() {
                 )
                 return
             }
+            val currentApi = api
+            if (currentApi == null) {
+                Log.e(TAG, "onApiAvailable: Did we stop the binary during startup? mRestApi == null")
+                return
+            }
             onServiceStateChange(State.ACTIVE)
+
+            // Bind the event processor in the same critical section that activates this
+            // generation. Creating it after the lock let a shutdownLocked landing right
+            // after ACTIVE stop the still-null processor and tear down the api; the
+            // processor was then stored bound to the dead RestApi and the next generation
+            // never bound one of its own. Stop a survivor so this always rebinds.
+            eventProcessor?.stop()
+            eventProcessor =
+                EventProcessor(this@SyncthingService, currentApi).also { it.start() }
         }
 
         // The core loaded the imported config and keys and came up, so a committed
         // import has now proven itself and its retained rollback copies are garbage.
         discardRetainedImportRollback()
-
-        if (eventProcessor == null) {
-            eventProcessor = EventProcessor(this@SyncthingService, api)
-            eventProcessor?.start()
-        }
 
         // A sync-precondition change that arrived while the core was still starting could
         // not be written to config.xml, so apply it now that the REST model is loaded.
